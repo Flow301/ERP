@@ -277,6 +277,16 @@ builder.Services.AddScoped<IInvoiceService, InvoiceService>();
 //Reto Warehouse
 builder.Services.AddScoped<IWarehouseService, WarehouseService>();
 
+// Categorías (GET api/Category)
+builder.Services.AddScoped<ICategoryRepository, CategoryRepository>();
+builder.Services.AddScoped<ICategoryService, CategoryService>();
+
+// Imágenes de producto (POST y DELETE api/Product/{id}/image): se guardan en wwwroot/images/products
+builder.Services.AddSingleton<IImageStorage>(new ImageStorage(
+    Path.Combine(builder.Environment.ContentRootPath, "wwwroot", "images", "products")));
+builder.Services.AddScoped<IProductImageRepository, ProductImageRepository>();
+builder.Services.AddScoped<IProductImageService, ProductImageService>();
+
 
 // =====================================================
 // Build

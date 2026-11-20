@@ -12,4 +12,5 @@ public record class ProductListDto
     public string? CategoryName { get; set; } // JOIN con Category
     public string? WarehouseName { get; set; } // JOIN con Warehouse
     public decimal InventoryValue { get; set; } // calculado en SQL: Price * StockQuantity
+    public string? ImageUrl { get; set; } // ruta pública de la imagen: /images/products/{archivo}
 }

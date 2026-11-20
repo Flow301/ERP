@@ -9,6 +9,9 @@ public static class MapsterConfig
     // Regla de negocio: por debajo de este stock el producto se considera "Bajo"
     public const int LowStockLimit = 15;
 
+    // Carpeta pública de las imágenes de producto (wwwroot/images/products)
+    public const string ProductImagePath = "/images/products/";
+
     //Reto: Montos de una línea, redondeados a 2 decimales (24.99 × 13 % = 3.2487 → 3.25)
     public static decimal LineSubtotal(InvoiceItem item) =>
         Math.Round(item.Price * item.Quantity, 2, MidpointRounding.AwayFromZero);
@@ -28,7 +31,9 @@ public static class MapsterConfig
             .Map(dest => dest.CategoryName, src => src.Category.CategoryName)
             .Map(dest => dest.WarehouseName, src => src.Warehouse.WarehouseName)
             // Campo calculado
-            .Map(dest => dest.InventoryValue, src => src.Price * src.StockQuantity);
+            .Map(dest => dest.InventoryValue, src => src.Price * src.StockQuantity)
+            // Ruta pública de la imagen (la sirve UseStaticFiles desde wwwroot)
+            .Map(dest => dest.ImageUrl, src => string.IsNullOrEmpty(src.Image) ? null : ProductImagePath + src.Image);
 
         // =====================================================================
         // Product → ProductDetailDto (detalle)
@@ -42,6 +47,7 @@ public static class MapsterConfig
             .Map(dest => dest.Description, src => src.Description)
             .Map(dest => dest.StockQuantity, src => src.StockQuantity)
             .Map(dest => dest.Image, src => src.Image)
+            .Map(dest => dest.ImageUrl, src => string.IsNullOrEmpty(src.Image) ? null : ProductImagePath + src.Image)
             .Map(dest => dest.ProductName, src => src.ProductName)
             .Map(dest => dest.InsertDate, src => src.InsertDate)
             .Map(dest => dest.Status, src => src.Status)
@@ -119,7 +125,8 @@ public static class MapsterConfig
         dest => dest.Category,
         dest => dest.Warehouse,
         dest => dest.ProductSuppliers) // se sincroniza en el servicio
-        .Map(dest => dest.Image, src => src.Image ?? string.Empty);
+        // Si el cliente no envía Image, se conserva la actual: la imagen se cambia con api/Product/{id}/image
+        .IgnoreNullValues(true);
         //Image ?? string.Empty: si el cliente no envía imagen, se guarda una cadena vacía en lugar de null.
 
         // =====================================================================

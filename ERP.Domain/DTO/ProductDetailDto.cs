@@ -11,6 +11,7 @@ public record class ProductDetailDto
     public decimal Price { get; set; }
     public int StockQuantity { get; set; }
     public string? Image { get; set; }
+    public string? ImageUrl { get; set; } // ruta pública de la imagen: /images/products/{archivo}
     public DateTime InsertDate { get; set; }
     public bool Status { get; set; }
     // NUEVO: DTOs anidados (se llenan con Include/ThenInclude + Mapster)

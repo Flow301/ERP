@@ -363,3 +363,7 @@ MigrationBackup/
 FodyWeavers.xsd
 # Logs de Serilog (Laboratorio 13)
 logs/
+
+# Imágenes de productos subidas a la API (se conserva solo la carpeta)
+ERP.WebAPI/wwwroot/images/products/*
+!ERP.WebAPI/wwwroot/images/products/.gitkeep
