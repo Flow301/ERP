@@ -3,7 +3,7 @@
 /// <summary>
 /// DTO de DETALLE de una factura: encabezado, cliente, líneas y totales.
 /// </summary>
-public record class InvoiceDetailDto
+public class InvoiceDetailDto
 {
     public int IdInvoice { get; set; }
     public DateTime InvoiceDate { get; set; }
@@ -16,9 +16,8 @@ public record class InvoiceDetailDto
     public int? IdCreditCard { get; set; }
     public string? CreditCardNumber { get; set; }
 
-    public string? CustomerFullName { get; set; }      // de Invoice.Customer (Include)
-
-    public List<InvoiceItemDto> Items { get; set; } = new(); // DTO anidado (relación 1:N)
+    public string? CustomerFullName { get; set; }                     // de Invoice.Customer (Include)
+    public List<InvoiceItemDto> Items { get; set; } = new();          // DTO anidado (relación 1:N)
 
     // Campos calculados (MapsterConfig): suma de las líneas
     public decimal Subtotal { get; set; }

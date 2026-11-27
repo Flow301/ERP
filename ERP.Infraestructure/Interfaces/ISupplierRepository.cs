@@ -1,4 +1,5 @@
 ﻿using ERP.Domain.Entities;
+
 namespace ERP.Infraestructure.Interfaces;
 
 public interface ISupplierRepository
@@ -12,10 +13,10 @@ public interface ISupplierRepository
     // Verificaciones para las reglas de negocio
     Task<bool> ExistsAsync(int id);
     Task<bool> HasProductsAsync(int id);
+
     // Escritura
     Task AddAsync(Supplier supplier);
     Task UpdateAsync(Supplier supplier);
     Task DeleteAsync(int id);
-
     Task<bool> ExistsByLegalEntityNumberAsync(string legalEntityNumber, int? excludeId = null);
 }

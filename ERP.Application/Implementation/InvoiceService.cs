@@ -16,7 +16,7 @@ public class InvoiceService : IInvoiceService
 
     private readonly IInvoiceRepository _repository;
     private readonly IMapper _mapper;
-    private readonly ILogger<InvoiceService> _logger;   // NUEVO
+    private readonly ILogger<InvoiceService> _logger;          // NUEVO
 
     public InvoiceService(IInvoiceRepository repository, IMapper mapper, ILogger<InvoiceService> logger)
     {
@@ -29,16 +29,11 @@ public class InvoiceService : IInvoiceService
     // CONSULTAS (ADAPTADAS: ahora devuelven Result<T>)
     // =====================================================================
 
-    public async Task<Result<InvoiceDetailDto>> GetByIdAsync(int id, int idUser, bool isAdmin)
+    public async Task<Result<InvoiceDetailDto>> GetByIdAsync(int id)
     {
         var invoice = await _repository.GetByIdAsync(id);
 
         if (invoice is null)
-            return Result<InvoiceDetailDto>.Failure(404, "Not Found", $"Invoice {id} doesn't exist!");
-
-        // RETO 9-2: un Vendedor solo ve sus facturas. Se responde 404 con el mismo mensaje
-        // que una factura inexistente: un 403 confirmaría que la factura existe.
-        if (!isAdmin && invoice.IdUser != idUser)
             return Result<InvoiceDetailDto>.Failure(404, "Not Found", $"Invoice {id} doesn't exist!");
 
         var data = _mapper.Map<InvoiceDetailDto>(invoice);
@@ -75,7 +70,7 @@ public class InvoiceService : IInvoiceService
     }
 
     // =====================================================================
-    // NUEVO PROCESO DE NEGOCIO: REGISTRAR FACTURA
+    // NUEVO  PROCESO DE NEGOCIO: REGISTRAR FACTURA
     // =====================================================================
 
     public async Task<Result<InvoiceDetailDto>> RegisterAsync(InvoiceCreateDto invoice, int idUser)
@@ -86,10 +81,6 @@ public class InvoiceService : IInvoiceService
 
         if (!await _repository.CustomerExistsAsync(idCustomer))
             return Result<InvoiceDetailDto>.Failure(400, "Bad Request", $"Customer {idCustomer} doesn't exist!");
-
-        // El usuario del token también debe seguir activo (pudo desactivarse después del login)
-        if (!await _repository.ActiveUserExistsAsync(idUser))
-            return Result<InvoiceDetailDto>.Failure(400, "Bad Request", $"User {idUser} doesn't exist or is inactive!");
 
         if (!await _repository.PaymentTypeExistsAsync(invoice.IdPaymentType))
             return Result<InvoiceDetailDto>.Failure(400, "Bad Request", $"Payment type {invoice.IdPaymentType} doesn't exist!");
@@ -138,10 +129,11 @@ public class InvoiceService : IInvoiceService
 
         // ---------- 2. Armar la factura en memoria ----------
 
-        var entity = _mapper.Map<Invoice>(invoice);  // encabezado: los campos con el mismo nombre
+        var entity = _mapper.Map<Invoice>(invoice);         // encabezado: los campos con el mismo nombre
         entity.IdCustomer = idCustomer;
-        entity.IdUser = idUser;                      // El vendedor es quien inició sesión
-        entity.InvoiceDate = DateTime.Now;           // la fecha la pone el servidor, nunca el cliente
+        entity.IdUser = idUser;                              // El vendedor es quien inició sesión
+        entity.InvoiceDate = DateTime.Now;
+
 
         var lineNumber = 1;
         foreach (var line in invoice.Items)
@@ -152,7 +144,7 @@ public class InvoiceService : IInvoiceService
                 IdProduct = line.IdProduct,
                 IdTax = line.IdTax,
                 Quantity = line.Quantity,
-                Price = products[line.IdProduct].Price // precio CONGELADO: el del catálogo hoy
+                Price = products[line.IdProduct].Price      // precio CONGELADO: el del catálogo hoy
             });
         }
 
@@ -185,39 +177,6 @@ public class InvoiceService : IInvoiceService
         var detail = string.Create(CultureInfo.InvariantCulture, $"Invoice {idInvoice} saved! Total: {data.Total:0.00}");
 
         var result = Result<InvoiceDetailDto>.Success(data, 201, "Created", detail);
-
-        return result;
-    }
-
-    // =====================================================================
-    // RETO: ANULAR FACTURA
-    // =====================================================================
-
-    public async Task<Result<InvoiceDetailDto>> VoidAsync(int id)
-    {
-        var invoice = await _repository.GetByIdAsync(id);
-
-        if (invoice is null)
-            return Result<InvoiceDetailDto>.Failure(404, "Not Found", $"Invoice {id} doesn't exist!");
-
-        // Anular dos veces devolvería el inventario dos veces
-        if (invoice.IdInvoiceStatus == StatusVoided)
-            return Result<InvoiceDetailDto>.Failure(409, "Conflict", $"Invoice {id} is already voided!");
-
-        var voided = await _repository.VoidAsync(id, StatusVoided);
-
-        // Otra petición la anuló entre la lectura y el UPDATE
-        if (!voided)
-            return Result<InvoiceDetailDto>.Failure(409, "Conflict", $"Invoice {id} is already voided!");
-
-        var saved = await _repository.GetByIdAsync(id);
-
-        var data = _mapper.Map<InvoiceDetailDto>(saved!);
-
-        _logger.LogInformation("Factura {IdInvoice} anulada: {Lines} líneas devueltas al inventario",
-            id, data.Items.Count);
-
-        var result = Result<InvoiceDetailDto>.Success(data, 200, "OK", $"Invoice {id} voided!");
 
         return result;
     }

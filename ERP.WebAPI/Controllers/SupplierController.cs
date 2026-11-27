@@ -12,10 +12,10 @@ namespace ERP.WebAPI.Controllers;
 [Route("api/[controller]")]
 [ApiController]
 [Produces("application/json")]
-[Authorize(Policy = AuthorizationPolicies.AdminOnly)]   // solo Administrador
+[Authorize(Policy = AuthorizationPolicies.AdminOnly)]          // solo Administrador
 [ProducesResponseType<Result<object>>(401)]
 [ProducesResponseType<Result<object>>(403)]
-[ProducesResponseType<Result<object>>(StatusCodes.Status500InternalServerError)]   // aplica a TODAS las acciones
+[ProducesResponseType<Result<object>>(500)]
 public class SupplierController : ControllerBase
 {
     private readonly ISupplierService _service;
@@ -72,7 +72,7 @@ public class SupplierController : ControllerBase
     }
 
     /// <summary>
-    /// Registra un proveedor nuevo.
+    /// Registra un proveedor NUEVO.
     /// </summary>
     /// <remarks>
     /// La cédula jurídica tiene el formato 3-101-123456 y no se puede repetir.
@@ -101,7 +101,7 @@ public class SupplierController : ControllerBase
     /// Actualiza los datos de un proveedor.
     /// </summary>
     /// <param name="id" example="1">Id del proveedor (de la ruta, nunca del cuerpo).</param>
-    /// <param name="supplier">Datos nuevos del proveedor.</param>
+    /// <param name="supplier">Datos NUEVOs del proveedor.</param>
     /// <response code="200">Proveedor actualizado.</response>
     /// <response code="400">Datos inválidos.</response>
     /// <response code="404">El proveedor no existe.</response>

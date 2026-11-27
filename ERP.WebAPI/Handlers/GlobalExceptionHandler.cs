@@ -32,6 +32,7 @@ public sealed class GlobalExceptionHandler : IExceptionHandler
             // La petición HTTP venía mal formada (cuerpo demasiado grande, encabezados inválidos...)
             BadHttpRequestException badRequest =>
                 (badRequest.StatusCode, "Bad Request", "La solicitud no es válida."),
+
             // SQL Server rechazó el cambio: FK (547), índice único (2601) o llave primaria (2627)
             DbUpdateException or SqlException { Number: 547 or 2601 or 2627 } =>
                 (StatusCodes.Status409Conflict, "Conflict",

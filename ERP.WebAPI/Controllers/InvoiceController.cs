@@ -12,9 +12,10 @@ namespace ERP.WebAPI.Controllers;
 [Route("api/[controller]")]
 [ApiController]
 [Produces("application/json")]
-[Authorize(Policy = AuthorizationPolicies.ProductManagers)]   // consultar = Administrador o Vendedor
+[Authorize(Policy = AuthorizationPolicies.ProductManagers)]    // consultar = Administrador o Vendedor
 [ProducesResponseType<Result<object>>(401)]
 [ProducesResponseType<Result<object>>(403)]
+
 [ProducesResponseType<Result<object>>(500)]
 public class InvoiceController : ControllerBase
 {
@@ -36,10 +37,7 @@ public class InvoiceController : ControllerBase
     [ProducesResponseType<Result<object>>(404)]
     public async Task<IActionResult> GetByIdAsync(int id)
     {
-        var idUser = int.Parse(User.FindFirst("sub")!.Value);
-        var isAdmin = User.IsInRole("Administrador");
-
-        var result = await _service.GetByIdAsync(id, idUser, isAdmin);
+        var result = await _service.GetByIdAsync(id);
 
         return StatusCode(result.Status, result);
     }
@@ -93,6 +91,7 @@ public class InvoiceController : ControllerBase
     [ProducesResponseType<Result<InvoiceDetailDto>>(201)]
     [ProducesResponseType<Result<Dictionary<string, string[]>>>(400)]
     [ProducesResponseType<Result<object>>(409)]
+
     public async Task<IActionResult> RegisterAsync([FromBody] InvoiceCreateDto invoice)
     {
         // [Authorize] garantiza que hay un usuario autenticado con el claim "sub"
@@ -103,25 +102,4 @@ public class InvoiceController : ControllerBase
         return CreatedAtRoute("GetInvoiceById", new { id = result.Data!.IdInvoice }, result);
     }
 
-    /// <summary>
-    /// Anula una factura y devuelve al inventario la cantidad de cada línea.
-    /// </summary>
-    /// <remarks>
-    /// Una factura emitida no se edita ni se borra: se anula. El cambio de estado y la devolución
-    /// de inventario ocurren en una sola transacción.
-    /// </remarks>
-    /// <param name="id" example="6">Número de factura.</param>
-    /// <response code="200">Factura anulada; el inventario se devolvió.</response>
-    /// <response code="404">La factura no existe.</response>
-    /// <response code="409">La factura ya estaba anulada; no se cambió nada.</response>
-    [HttpPut("{id:int}/void")]
-    [ProducesResponseType<Result<InvoiceDetailDto>>(200)]
-    [ProducesResponseType<Result<object>>(404)]
-    [ProducesResponseType<Result<object>>(409)]
-    public async Task<IActionResult> VoidAsync(int id)
-    {
-        var result = await _service.VoidAsync(id);
-
-        return StatusCode(result.Status, result);
-    }
 }

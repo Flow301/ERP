@@ -72,11 +72,10 @@ public class SupplierService : ISupplierService
 
     public async Task<Result<SupplierDetailDto>> AddAsync(SupplierCreateDto supplier)
     {
-
         // Regla de negocio: la cédula jurídica no se puede repetir
         if (await _repository.ExistsByLegalEntityNumberAsync(supplier.LegalEntityNumber!))
             return Result<SupplierDetailDto>.Failure(409, "Conflict",
-            $"Ya existe un proveedor con la cédula jurídica {supplier.LegalEntityNumber}.");
+                $"Ya existe un proveedor con la cédula jurídica {supplier.LegalEntityNumber}.");
 
         // DTO de entrada → entidad
         var entity = _mapper.Map<Supplier>(supplier);
@@ -104,7 +103,7 @@ public class SupplierService : ISupplierService
         // Misma regla, excluyendo al propio proveedor
         if (await _repository.ExistsByLegalEntityNumberAsync(supplier.LegalEntityNumber!, id))
             return Result<SupplierDetailDto>.Failure(409, "Conflict",
-            $"Ya existe un proveedor con la cédula jurídica {supplier.LegalEntityNumber}.");
+                $"Ya existe un proveedor con la cédula jurídica {supplier.LegalEntityNumber}.");
 
         var entity = _mapper.Map<Supplier>(supplier);
         entity.IdSupplier = id;                    // el Id viene de la RUTA, nunca del body

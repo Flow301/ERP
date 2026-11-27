@@ -1,11 +1,11 @@
-using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel.DataAnnotations;
 
 namespace ERP.Domain.DTO;
 
 /// <summary>
 /// Una línea de la factura. El precio NO viene del cliente: se toma del catálogo al guardar.
 /// </summary>
-public record class InvoiceLineCreateDto
+public class InvoiceLineCreateDto
 {
     /// <summary>Producto vendido.</summary>
     /// <example>1</example>
@@ -20,5 +20,5 @@ public record class InvoiceLineCreateDto
     /// <summary>Impuesto de la línea: 1 Impuesto de Ventas (13 %), 2 Impuesto Selectivo (15 %).</summary>
     /// <example>1</example>
     [Range(1, int.MaxValue, ErrorMessage = "El impuesto no es válido.")]
-    public int IdTax { get; set; } = 1; // 1 = Impuesto de Ventas (IVA 13 %)
+    public int IdTax { get; set; } = 1;          // 1 = Impuesto de Ventas (IVA 13 %)
 }

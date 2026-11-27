@@ -1,11 +1,11 @@
-using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel.DataAnnotations;
 
 namespace ERP.Domain.DTO;
 
 /// <summary>
 /// Datos para registrar una factura completa: encabezado + líneas, en una sola petición.
 /// </summary>
-public record class InvoiceCreateDto : IValidatableObject
+public class InvoiceCreateDto : IValidatableObject
 {
     /// <summary>Cédula del cliente (9 a 12 dígitos, sin guiones).</summary>
     /// <example>101110111</example>
@@ -21,9 +21,9 @@ public record class InvoiceCreateDto : IValidatableObject
     /// <summary>Estado inicial: 1 Pendiente o 2 Pagada. Una factura no nace anulada.</summary>
     /// <example>2</example>
     [Range(1, int.MaxValue, ErrorMessage = "El estado de la factura es obligatorio.")]
-    public int IdInvoiceStatus { get; set; } = 2; // 2 = Pagada
+    public int IdInvoiceStatus { get; set; } = 2;  // 2 = Pagada
 
-    /// <summary>Tarjeta (1 Visa, 2 Mastercard...). Solo si el pago es con tarjeta.</summary>
+    /// <summary>Tarjeta (1 Visa, 2 Mastercard…). Solo si el pago es con tarjeta.</summary>
     /// <example>1</example>
     public int? IdCreditCard { get; set; }
 

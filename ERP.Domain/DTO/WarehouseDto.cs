@@ -1,6 +1,6 @@
 ﻿namespace ERP.Domain.DTO;
 
-public record class WarehouseDto
+public class WarehouseDto
 {
     public int IdWarehouse { get; set; }
     public string? WarehouseName { get; set; }

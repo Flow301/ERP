@@ -1,9 +1,15 @@
-﻿namespace ERP.Domain.Entities;
+﻿using System;
+using System.Collections.Generic;
+using System.Text;
+
+namespace ERP.Domain.Entities;
 
 public class ProductSupplier
 {
     public int IdProduct { get; set; }
     public int IdSupplier { get; set; }
-    public virtual Product Product { get; set; } = null!;
-    public virtual Supplier Supplier { get; set; } = null!;
+
+    public   Product Product { get; set; } = null!;
+    public   Supplier Supplier { get; set; } = null!;
 }
+

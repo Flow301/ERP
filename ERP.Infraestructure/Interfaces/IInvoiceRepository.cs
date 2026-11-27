@@ -9,7 +9,7 @@ public interface IInvoiceRepository
     Task<IEnumerable<Invoice>> GetByCustomerAsync(string idCustomer);
     Task<IEnumerable<InvoiceItem>> GetLinesAsync(int idInvoice);
 
-    // NUEVO validaciones de integridad referencial
+    // NUEVO  validaciones de integridad referencial
     Task<bool> CustomerExistsAsync(string idCustomer);
     Task<bool> ActiveUserExistsAsync(int idUser);
     Task<bool> PaymentTypeExistsAsync(int idPaymentType);
@@ -20,7 +20,4 @@ public interface IInvoiceRepository
 
     // NUEVO el proceso transaccional: devuelve el IdInvoice, o null si se revirtió
     Task<int?> CreateAsync(Invoice invoice);
-
-    // RETO anular factura: cambia el estado y devuelve el inventario. false si se revirtió
-    Task<bool> VoidAsync(int idInvoice, int idStatusVoided);
 }

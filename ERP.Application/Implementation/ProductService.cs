@@ -1,27 +1,36 @@
 ﻿using ERP.Application.Interfaces;
 using ERP.Domain.DTO;
-using ERP.Domain.DTO.PatternResult;
-using ERP.Domain.Entities;
 using ERP.Infraestructure.Interfaces;
 using MapsterMapper;
-using Microsoft.Extensions.Logging;
 
 namespace ERP.Application.Implementation;
 
+using ERP.Domain.DTO.PatternResult;
+using ERP.Domain.Entities;
+using Microsoft.Extensions.Logging;
+
+
 public class ProductService : IProductService
 {
-    // Regla de paginación: igual que en SupplierService
     public const int MaxPageSize = 50;
+
+    // NUEVO — Reglas de negocio de la imagen
+    public const long MaxImageSize = 2 * 1024 * 1024; // 2 MB
+    public static readonly string[] AllowedImageExtensions = [".jpg", ".jpeg", ".png", ".webp"];
 
     private readonly IProductRepository _repository;
     private readonly IMapper _mapper;
-    private readonly ILogger<ProductService> _logger;    // NUEVO 6-1
+    private readonly ILogger<ProductService> _logger;
+    private readonly IFileStorageService _fileStorage;// NUEVO
 
-    public ProductService(IProductRepository repository, IMapper mapper, ILogger<ProductService> logger)
+    public ProductService(IProductRepository repository, IMapper mapper,
+        ILogger<ProductService> logger, IFileStorageService fileStorage)
     {
         _repository = repository;
         _mapper = mapper;
         _logger = logger;
+        _fileStorage = fileStorage;
+
     }
 
     // =====================================================================
@@ -193,17 +202,27 @@ public class ProductService : IProductService
         return result;
     }
 
+    // ---------------------------------------------------------------------
+    // Lista vacía → 404 (el mismo código que respondían los controllers),
+    // ahora con el formato Result<T>. Genérico: sirve para cualquier DTO.
+    // ---------------------------------------------------------------------
+    private static Result<IEnumerable<T>> ListResult<T>(IEnumerable<T> data)
+    {
+        var result = data.Any()
+            ? Result<IEnumerable<T>>.Success(data)
+            : Result<IEnumerable<T>>.Failure(404, "Not Found", "No products found!");
+
+        return result;
+    }
+
     // =====================================================================
-    // CRUD con relaciones
+    // NUEVO — CRUD con relaciones
     // =====================================================================
 
     // CREATE: valida las relaciones, arma el grafo Product + ProductSuppliers y lo guarda junto
     public async Task<Result<ProductDetailDto>> AddAsync(ProductCreateDto product)
     {
         var error = await ValidateRelationsAsync(product.IdCategory, product.IdWarehouse, product.SupplierIds);
-
-        if (error is not null)
-            return Result<ProductDetailDto>.Failure(400, "Bad Request", error);
 
         // Regla de negocio: nombre único entre los productos activos
         if (await _repository.ExistsByNameAsync(product.ProductName!.Trim()))
@@ -213,6 +232,9 @@ public class ProductService : IProductService
             return Result<ProductDetailDto>.Failure(409, "Conflict",
                 $"Ya existe un producto con el nombre '{product.ProductName}'.");
         }
+
+        if (error is not null)
+            return Result<ProductDetailDto>.Failure(400, "Bad Request", error);
 
         // DTO de entrada → entidad (campos simples + IdCategory + IdWarehouse)
         var entity = _mapper.Map<Product>(product);
@@ -236,31 +258,29 @@ public class ProductService : IProductService
 
         return result;
     }
-        
+
     // UPDATE: entidad rastreada + mapeo sobre ella + sincronización de la tabla puente
     public async Task<Result<ProductDetailDto>> UpdateAsync(int id, ProductUpdateDto product)
     {
-        // 1. 404: ¿existe lo que se edita?
         var entity = await _repository.GetForUpdateAsync(id);   // rastreada, con Include(ProductSuppliers)
 
         if (entity is null)
             return Result<ProductDetailDto>.Failure(404, "Not Found", $"Product {id} doesn't exist!");
 
-        // 2. 400: ¿las referencias son válidas?
         var error = await ValidateRelationsAsync(product.IdCategory, product.IdWarehouse, product.SupplierIds);
 
-        if (error is not null)
-            return Result<ProductDetailDto>.Failure(400, "Bad Request", error);
-
-        // 3. 409: misma regla de nombre único, excluyendo al propio producto
+        // Misma regla, excluyendo al propio producto
         if (await _repository.ExistsByNameAsync(product.ProductName!.Trim(), id))
         {
             _logger.LogWarning("Intento de renombrar el producto {IdProduct} con un nombre duplicado: {ProductName}",
-                id, product.ProductName);   // NUEVO 6-1
+                id, product.ProductName);                                                              // NUEVO 6-1
 
             return Result<ProductDetailDto>.Failure(409, "Conflict",
                 $"Ya existe un producto con el nombre '{product.ProductName}'.");
         }
+
+        if (error is not null)
+            return Result<ProductDetailDto>.Failure(400, "Bad Request", error);
 
         // Copia los valores del DTO SOBRE la entidad rastreada:
         // el ChangeTracker compara con su snapshot y marca solo las columnas que cambiaron
@@ -270,7 +290,7 @@ public class ProductService : IProductService
 
         await _repository.SaveChangesAsync();     // UPDATE + INSERT/DELETE en ProductSupplier, una transacción
 
-        _logger.LogInformation("Producto {IdProduct} actualizado", id);   // NUEVO 6-1
+        _logger.LogInformation("Producto {IdProduct} actualizado", id); // NUEVO 6-1
 
         var updated = await _repository.GetByIdAsync(id);
 
@@ -293,25 +313,12 @@ public class ProductService : IProductService
 
         await _repository.SaveChangesAsync();     // UPDATE Product SET Status = 0 WHERE IdProduct = @id
 
-        _logger.LogInformation("Producto {IdProduct} desactivado (borrado lógico)", id);   // NUEVO 6-1
+        _logger.LogInformation("Producto {IdProduct} desactivado (borrado lógico)", id);// NUEVO 6-1
 
         var result = Result<int>.Success(id, 200, "OK", "Record deleted!");
 
         return result;
     }
-
-    // Búsqueda: el DTO ya llega validado (atributos + IValidatableObject)
-    // Búsqueda con filtros, ordenamiento y paginación.
-    // El DTO ya llega validado (atributos + IValidatableObject).
-    public async Task<Result<IEnumerable<ProductListDto>>> SearchAsync(ProductSearchDto search)
-    {
-        var (products, totalRecords) = await _repository.SearchAsync(search);
-        var data = _mapper.Map<IEnumerable<ProductListDto>>(products);
-        // Una búsqueda sin coincidencias NO es un error: 200 con data = [] y totalRecords = 0
-        var result = Result<IEnumerable<ProductListDto>>.Paged(data, search.PageNumber, search.PageSize, totalRecords);
-        return result;
-    }
-
 
     // ---------------------------------------------------------------------
     // Reglas de negocio de las relaciones: los Ids recibidos deben existir
@@ -357,16 +364,94 @@ public class ProductService : IProductService
         // 3. Los que siguen en la lista quedan Unchanged: no se toca nada
     }
 
-    // ---------------------------------------------------------------------
-    // Lista vacía → 404 (el mismo código que respondían los controllers),
-    // ahora con el formato Result<T>. Genérico: sirve para cualquier DTO.
-    // ---------------------------------------------------------------------
-    private static Result<IEnumerable<T>> ListResult<T>(IEnumerable<T> data)
+    // Búsqueda con filtros, ordenamiento y paginación.
+    // El DTO ya llega validado (atributos + IValidatableObject).
+    public async Task<Result<IEnumerable<ProductListDto>>> SearchAsync(ProductSearchDto search)
     {
-        var result = data.Any()
-            ? Result<IEnumerable<T>>.Success(data)
-            : Result<IEnumerable<T>>.Failure(404, "Not Found", "No products found!");
+        var (products, totalRecords) = await _repository.SearchAsync(search);
+
+        var data = _mapper.Map<IEnumerable<ProductListDto>>(products);
+
+        // Una búsqueda sin coincidencias NO es un error: 200 con data = [] y totalRecords = 0
+        var result = Result<IEnumerable<ProductListDto>>.Paged(data, search.PageNumber, search.PageSize, totalRecords);
 
         return result;
     }
+    // Subir o ACTUALIZAR la imagen del producto.
+    // La primera vez la asigna; las siguientes la reemplazan y borran el archivo anterior.
+    public async Task<Result<string>> UploadImageAsync(int id, Stream content, string fileName, long length)
+    {
+        // 1. Reglas de negocio
+        var entity = await _repository.GetForDeleteAsync(id);      // rastreada, sin Include, solo activos
+
+        if (entity is null)
+            return Result<string>.Failure(404, "Not Found", $"Product {id} doesn't exist!");
+
+        if (length == 0)
+            return Result<string>.Failure(400, "Bad Request", "El archivo está vacío.");
+
+        if (length > MaxImageSize)
+            return Result<string>.Failure(400, "Bad Request", "La imagen no puede superar 2 MB.");
+
+        var extension = Path.GetExtension(fileName).ToLowerInvariant();
+
+        if (!AllowedImageExtensions.Contains(extension))
+            return Result<string>.Failure(400, "Bad Request",
+                $"La imagen debe tener una de estas extensiones: {string.Join(", ", AllowedImageExtensions)}.");
+
+        // 2. Guardar el archivo NUEVO con un nombre único generado por el servidor
+        var newFileName = $"{Guid.NewGuid()}{extension}";
+        var oldFileName = entity.Image;                            // se recuerda ANTES de cambiarlo
+
+        await _fileStorage.SaveAsync(content, newFileName);
+
+        // 3. Actualizar la base: Product.Image apunta al archivo nuevo
+        entity.Image = newFileName;                                // ChangeTracker: solo la columna Image
+
+        try
+        {
+            await _repository.SaveChangesAsync();
+        }
+        catch
+        {
+            // Si la base falla, se deshace lo que hizo este método (borrar el archivo nuevo)
+            // y se relanza la excepción con throw; para no ocultar el error.
+            _fileStorage.Delete(newFileName);
+            throw;
+        }
+
+        // 4. ACTUALIZACIÓN: borrar el archivo anterior, que ya ningún producto usa
+        if (!string.IsNullOrWhiteSpace(oldFileName))
+            _fileStorage.Delete(oldFileName);
+
+        var result = Result<string>.Success(newFileName, 200, "OK", "Image uploaded!");
+
+        return result;
+    }
+    // Quitar la imagen de un producto
+    public async Task<Result<int>> DeleteImageAsync(int id)
+    {
+        var entity = await _repository.GetForDeleteAsync(id);
+
+        if (entity is null)
+            return Result<int>.Failure(404, "Not Found", $"Product {id} doesn't exist!");
+
+        if (string.IsNullOrWhiteSpace(entity.Image))
+            return Result<int>.Failure(404, "Not Found", $"Product {id} has no image!");
+
+        var oldFileName = entity.Image;
+
+        entity.Image = string.Empty;
+
+        await _repository.SaveChangesAsync();                     // primero la base...
+
+        _fileStorage.Delete(oldFileName);                          // ...después el archivo
+
+        var result = Result<int>.Success(id, 200, "OK", "Image deleted!");
+
+        return result;
+    }
+
+
+
 }

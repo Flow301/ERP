@@ -1,6 +1,29 @@
-@ERP.WebAPI_HostAddress = http://localhost:5226
+@baseUrl = https://localhost:7001
 
-GET {{ERP.WebAPI_HostAddress}}/weatherforecast/
+### Búsqueda con filtros, orden y paginación
+GET {{baseUrl}}/api/Product/search?idCategory=1&minPrice=20&maxPrice=60&sortBy=price&sortDirection=desc&pageNumber=1&pageSize=5
 Accept: application/json
 
-###
+### Búsqueda por nombre y proveedor
+GET {{baseUrl}}/api/Product/search?name=camisa&idSupplier=1
+Accept: application/json
+
+### Parámetro inválido → 400
+GET {{baseUrl}}/api/Product/search?sortBy=color&pageSize=100
+Accept: application/json
+
+### Detalle de un producto
+GET {{baseUrl}}/api/Product/1
+Accept: application/json
+
+### Crear proveedor (RequestBody JSON)
+POST {{baseUrl}}/api/Supplier
+Content-Type: application/json
+
+{
+  "supplierName": "Textiles Pura Vida",
+  "legalEntityNumber": "3-101-777777",
+  "phone": "2222-3333",
+  "email": "ventas@tpv.cr",
+  "address": "Heredia"
+}

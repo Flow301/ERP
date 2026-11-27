@@ -23,11 +23,11 @@ public class InvoiceRepository : IInvoiceRepository
     {
         var result = await _context.Invoice
             .AsNoTracking()
-            .Include(i => i.Customer)            // rama 1: Invoice → Customer
-            .Include(i => i.InvoiceItems)        // rama 2: Invoice → InvoiceItem
-                .ThenInclude(ii => ii.Product)   //         InvoiceItem → Product
-            .Include(i => i.InvoiceItems)        // rama 3: Invoice → InvoiceItem
-                .ThenInclude(ii => ii.Tax)       //         InvoiceItem → Tax
+            .Include(i => i.Customer)                 // rama 1: Invoice → Customer
+            .Include(i => i.InvoiceItems)             // rama 2: Invoice → InvoiceItem
+                .ThenInclude(ii => ii.Product)        //         InvoiceItem → Product
+            .Include(i => i.InvoiceItems)             // rama 3: Invoice → InvoiceItem
+                .ThenInclude(ii => ii.Tax)            //         InvoiceItem → Tax
             .FirstOrDefaultAsync(i => i.IdInvoice == id);
 
         return result;
@@ -65,7 +65,7 @@ public class InvoiceRepository : IInvoiceRepository
     }
 
     // =====================================================================
-    // NUEVO VALIDACIONES DE INTEGRIDAD REFERENCIAL
+    // NUEVO  VALIDACIONES DE INTEGRIDAD REFERENCIAL
     // Set<T>() funciona aunque el DbSet de esa tabla tenga otro nombre en AppDbContext.
     // =====================================================================
 
@@ -131,7 +131,7 @@ public class InvoiceRepository : IInvoiceRepository
     }
 
     // =====================================================================
-    // NUEVO PROCESO TRANSACCIONAL: todo o nada
+    // NUEVO  PROCESO TRANSACCIONAL: todo o nada
     // =====================================================================
 
     public async Task<int?> CreateAsync(Invoice invoice)
@@ -142,7 +142,7 @@ public class InvoiceRepository : IInvoiceRepository
 
         var result = await strategy.ExecuteAsync(async () =>
         {
-            _context.ChangeTracker.Clear(); // si el bloque se repite, empieza limpio
+            _context.ChangeTracker.Clear();      // si el bloque se repite, empieza limpio
 
             // BEGIN TRANSACTION. Si algo lanza una excepción antes del Commit,
             // "await using" revierte la transacción al salir del bloque.
@@ -160,7 +160,7 @@ public class InvoiceRepository : IInvoiceRepository
             await _context.SaveChangesAsync();
 
             // 3. Rebajar inventario. ExecuteUpdateAsync va directo a SQL Server (no usa SaveChanges);
-            // la condición StockQuantity >= cantidad es la última barrera contra vender sin existencias.
+            //    la condición StockQuantity >= cantidad es la última barrera contra vender sin existencias.
             foreach (var item in invoice.InvoiceItems)
             {
                 var idProduct = item.IdProduct;
@@ -182,57 +182,6 @@ public class InvoiceRepository : IInvoiceRepository
             // COMMIT: a partir de aquí los cambios son permanentes y visibles para todos
             await transaction.CommitAsync();
             return (int?)invoice.IdInvoice;
-        });
-
-        return result;
-    }
-
-    // =====================================================================
-    // RETO ANULAR FACTURA: también es todo o nada
-    // =====================================================================
-
-    public async Task<bool> VoidAsync(int idInvoice, int idStatusVoided)
-    {
-        var strategy = _context.Database.CreateExecutionStrategy();
-
-        var result = await strategy.ExecuteAsync(async () =>
-        {
-            _context.ChangeTracker.Clear();
-
-            await using var transaction = await _context.Database.BeginTransactionAsync();
-
-            // 1. Cambiar el estado. La condición "no anulada" va dentro del UPDATE:
-            // si otra petición la anuló primero, aquí se afectan 0 filas.
-            var updated = await _context.Invoice
-                .Where(i => i.IdInvoice == idInvoice && i.IdInvoiceStatus != idStatusVoided)
-                .ExecuteUpdateAsync(s => s.SetProperty(i => i.IdInvoiceStatus, idStatusVoided));
-
-            if (updated == 0)
-            {
-                await transaction.RollbackAsync();
-                return false;
-            }
-
-            // 2. Devolver al inventario la cantidad de cada línea
-            var lines = await _context.InvoiceItem
-                .AsNoTracking()
-                .Where(ii => ii.IdInvoice == idInvoice)
-                .Select(ii => new { ii.IdProduct, ii.Quantity })
-                .ToListAsync();
-
-            foreach (var line in lines)
-            {
-                var idProduct = line.IdProduct;
-                var quantity = line.Quantity;
-
-                await _context.Product
-                    .Where(p => p.IdProduct == idProduct)
-                    .ExecuteUpdateAsync(s => s.SetProperty(p => p.StockQuantity, p => p.StockQuantity + quantity));
-            }
-
-            // COMMIT: estado e inventario cambian juntos
-            await transaction.CommitAsync();
-            return true;
         });
 
         return result;

@@ -1,4 +1,8 @@
-﻿namespace ERP.Domain.Entities;
+﻿using System;
+using System.Collections.Generic;
+using System.Text;
+
+namespace ERP.Domain.Entities;
 
 public class Tax
 {

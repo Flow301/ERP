@@ -1,4 +1,8 @@
-﻿namespace ERP.Domain.Entities;
+﻿using System;
+using System.Collections.Generic;
+using System.Text;
+
+namespace ERP.Domain.Entities;
 
 public class Supplier
 {
@@ -9,5 +13,7 @@ public class Supplier
     public string? Email { get; set; }
     public string? Address { get; set; }
     public bool Status { get; set; }
-    public virtual ICollection<ProductSupplier> ProductSuppliers { get; set; } = new List<ProductSupplier>();
+
+    public   ICollection<ProductSupplier> ProductSuppliers { get; set; } = new List<ProductSupplier>();
 }
+

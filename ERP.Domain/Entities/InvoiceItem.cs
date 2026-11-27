@@ -1,4 +1,8 @@
-﻿namespace ERP.Domain.Entities;
+﻿using System;
+using System.Collections.Generic;
+using System.Text;
+
+namespace ERP.Domain.Entities;
 
 public class InvoiceItem
 {
@@ -8,7 +12,8 @@ public class InvoiceItem
     public int IdTax { get; set; }
     public int Quantity { get; set; }
     public decimal Price { get; set; }
-    public virtual Invoice Invoice { get; set; } = null!;
-    public virtual Product Product { get; set; } = null!;
-    public virtual Tax Tax { get; set; } = null!;
+
+    public   Invoice Invoice { get; set; } = null!;
+    public   Product Product { get; set; } = null!;
+    public   Tax Tax { get; set; } = null!;
 }

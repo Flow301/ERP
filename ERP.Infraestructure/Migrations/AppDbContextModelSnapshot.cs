@@ -17,7 +17,7 @@ namespace ERP.Infraestructure.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.13")
+                .HasAnnotation("ProductVersion", "10.0.12")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
@@ -32,12 +32,11 @@ namespace ERP.Infraestructure.Migrations
                         .HasMaxLength(80)
                         .HasColumnType("nvarchar(80)");
 
-                    b.HasKey("IdCategory")
-                        .HasName("PK_CategoriaRopa");
+                    b.HasKey("IdCategory");
 
-                    b.HasIndex(new[] { "CategoryName" }, "UQ_CategoriaRopa_DescripcionCategoria");
+                    b.HasIndex("CategoryName");
 
-                    b.ToTable("Category", "dbo");
+                    b.ToTable("Category");
 
                     b.HasData(
                         new
@@ -102,10 +101,9 @@ namespace ERP.Infraestructure.Migrations
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
 
-                    b.HasKey("IdCreditCard")
-                        .HasName("PK_Tarjeta");
+                    b.HasKey("IdCreditCard");
 
-                    b.HasIndex(new[] { "CreditCardName" }, "UQ_Tarjeta_DescripcionTarjeta")
+                    b.HasIndex("CreditCardName")
                         .IsUnique();
 
                     b.ToTable("CreditCard");
@@ -185,13 +183,12 @@ namespace ERP.Infraestructure.Migrations
                         .HasMaxLength(40)
                         .HasColumnType("nvarchar(40)");
 
-                    b.HasKey("IdCustomer")
-                        .HasName("PK_Cliente");
+                    b.HasKey("IdCustomer");
+
+                    b.HasIndex("Email")
+                        .IsUnique();
 
                     b.HasIndex("IdProvince");
-
-                    b.HasIndex(new[] { "Email" }, "UQ_Cliente_Email")
-                        .IsUnique();
 
                     b.ToTable("Customer");
                 });
@@ -228,8 +225,7 @@ namespace ERP.Infraestructure.Migrations
                         .HasColumnType("datetime2")
                         .HasDefaultValueSql("(sysdatetime())");
 
-                    b.HasKey("IdInvoice")
-                        .HasName("PK_FacturaEncabezado");
+                    b.HasKey("IdInvoice");
 
                     b.HasIndex("IdCreditCard");
 
@@ -264,8 +260,7 @@ namespace ERP.Infraestructure.Migrations
                     b.Property<int>("Quantity")
                         .HasColumnType("int");
 
-                    b.HasKey("IdInvoice", "LineNumber")
-                        .HasName("PK_InvoiceItems");
+                    b.HasKey("IdInvoice", "LineNumber");
 
                     b.HasIndex("IdProduct");
 
@@ -284,13 +279,12 @@ namespace ERP.Infraestructure.Migrations
                         .HasMaxLength(40)
                         .HasColumnType("nvarchar(40)");
 
-                    b.HasKey("IdInvoiceStatus")
-                        .HasName("PK_EstadoFactura");
+                    b.HasKey("IdInvoiceStatus");
 
-                    b.HasIndex(new[] { "InvoiceStatusDescription" }, "UQ_EstadoFactura_DescripcionEstado")
+                    b.HasIndex("InvoiceStatusDescription")
                         .IsUnique();
 
-                    b.ToTable("InvoiceStatuse");
+                    b.ToTable("InvoiceStatus");
 
                     b.HasData(
                         new
@@ -320,13 +314,12 @@ namespace ERP.Infraestructure.Migrations
                         .HasMaxLength(40)
                         .HasColumnType("nvarchar(40)");
 
-                    b.HasKey("IdPaymentType")
-                        .HasName("PK_TipoPago");
+                    b.HasKey("IdPaymentType");
 
-                    b.HasIndex(new[] { "PaymentTypeDescription" }, "UQ_TipoPago_DescripcionTipoPago")
+                    b.HasIndex("PaymentTypeDescription")
                         .IsUnique();
 
-                    b.ToTable("PaymentTypes");
+                    b.ToTable("PaymentType");
 
                     b.HasData(
                         new
@@ -399,8 +392,7 @@ namespace ERP.Infraestructure.Migrations
                     b.Property<int>("StockQuantity")
                         .HasColumnType("int");
 
-                    b.HasKey("IdProduct")
-                        .HasName("PK_Ropa");
+                    b.HasKey("IdProduct");
 
                     b.HasIndex("IdCategory");
 
@@ -417,8 +409,7 @@ namespace ERP.Infraestructure.Migrations
                     b.Property<int>("IdSupplier")
                         .HasColumnType("int");
 
-                    b.HasKey("IdProduct", "IdSupplier")
-                        .HasName("PK_RopaProveedor");
+                    b.HasKey("IdProduct", "IdSupplier");
 
                     b.HasIndex("IdSupplier");
 
@@ -435,10 +426,9 @@ namespace ERP.Infraestructure.Migrations
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
 
-                    b.HasKey("IdProvince")
-                        .HasName("PK_Provincia");
+                    b.HasKey("IdProvince");
 
-                    b.HasIndex(new[] { "ProvinceName" }, "UQ_Provincia_Descripcion")
+                    b.HasIndex("ProvinceName")
                         .IsUnique();
 
                     b.ToTable("Province");
@@ -447,7 +437,7 @@ namespace ERP.Infraestructure.Migrations
                         new
                         {
                             IdProvince = 1,
-                            ProvinceName = "San José"
+                            ProvinceName = "San Jose"
                         },
                         new
                         {
@@ -457,27 +447,27 @@ namespace ERP.Infraestructure.Migrations
                         new
                         {
                             IdProvince = 3,
-                            ProvinceName = "Cartago"
-                        },
-                        new
-                        {
-                            IdProvince = 4,
                             ProvinceName = "Heredia"
                         },
                         new
                         {
-                            IdProvince = 5,
-                            ProvinceName = "Guanacaste"
+                            IdProvince = 4,
+                            ProvinceName = "Cartago"
                         },
                         new
                         {
-                            IdProvince = 6,
+                            IdProvince = 5,
                             ProvinceName = "Puntarenas"
                         },
                         new
                         {
+                            IdProvince = 6,
+                            ProvinceName = "Guanacaste"
+                        },
+                        new
+                        {
                             IdProvince = 7,
-                            ProvinceName = "Limón"
+                            ProvinceName = "Limon"
                         });
                 });
 
@@ -491,10 +481,9 @@ namespace ERP.Infraestructure.Migrations
                         .HasMaxLength(30)
                         .HasColumnType("nvarchar(30)");
 
-                    b.HasKey("IdRole")
-                        .HasName("PK_Rol");
+                    b.HasKey("IdRole");
 
-                    b.HasIndex(new[] { "RoleName" }, "UQ_Rol_DescripcionRol")
+                    b.HasIndex("RoleName")
                         .IsUnique();
 
                     b.ToTable("Role");
@@ -546,16 +535,15 @@ namespace ERP.Infraestructure.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
-                    b.HasKey("IdSupplier")
-                        .HasName("PK_Proveedor");
+                    b.HasKey("IdSupplier");
 
-                    b.HasIndex(new[] { "LegalEntityNumber" }, "UQ_Proveedor_CedulaJuridica")
-                        .IsUnique()
-                        .HasFilter("[LegalEntityNumber] IS NOT NULL");
-
-                    b.HasIndex(new[] { "Email" }, "UQ_Proveedor_Email")
+                    b.HasIndex("Email")
                         .IsUnique()
                         .HasFilter("[Email] IS NOT NULL");
+
+                    b.HasIndex("LegalEntityNumber")
+                        .IsUnique()
+                        .HasFilter("[LegalEntityNumber] IS NOT NULL");
 
                     b.ToTable("Supplier");
                 });
@@ -573,13 +561,12 @@ namespace ERP.Infraestructure.Migrations
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
 
-                    b.HasKey("IdTax")
-                        .HasName("PK_Impuesto");
+                    b.HasKey("IdTax");
 
-                    b.HasIndex(new[] { "TaxName" }, "UQ_Impuesto_DescripcionImpuesto")
+                    b.HasIndex("TaxName")
                         .IsUnique();
 
-                    b.ToTable("Taxe");
+                    b.ToTable("Tax");
 
                     b.HasData(
                         new
@@ -627,15 +614,14 @@ namespace ERP.Infraestructure.Migrations
                     b.Property<bool>("Status")
                         .HasColumnType("bit");
 
-                    b.HasKey("IdUser")
-                        .HasName("PK_Usuario");
+                    b.HasKey("IdUser");
+
+                    b.HasIndex("Email")
+                        .IsUnique();
 
                     b.HasIndex("IdRole");
 
-                    b.HasIndex(new[] { "Email" }, "UQ_Usuario_Email")
-                        .IsUnique();
-
-                    b.HasIndex(new[] { "Login" }, "UQ_Usuario_Login")
+                    b.HasIndex("Login")
                         .IsUnique();
 
                     b.ToTable("User");
@@ -655,10 +641,9 @@ namespace ERP.Infraestructure.Migrations
                         .HasMaxLength(80)
                         .HasColumnType("nvarchar(80)");
 
-                    b.HasKey("IdWarehouse")
-                        .HasName("PK_Bodega");
+                    b.HasKey("IdWarehouse");
 
-                    b.HasIndex(new[] { "WarehouseName" }, "UQ_Bodega_DescripcionBodega")
+                    b.HasIndex("WarehouseName")
                         .IsUnique();
 
                     b.ToTable("Warehouse");
@@ -705,546 +690,6 @@ namespace ERP.Infraestructure.Migrations
                             IdWarehouse = 7,
                             Address = "Pérez Zeledón, San José",
                             WarehouseName = "Centro de Distribución Sur"
-                        },
-                        new
-                        {
-                            IdWarehouse = 11,
-                            Address = "San José, San José",
-                            WarehouseName = "Bodega Central San José"
-                        },
-                        new
-                        {
-                            IdWarehouse = 12,
-                            Address = "San José, Escazú",
-                            WarehouseName = "Bodega Metropolitana Escazú"
-                        },
-                        new
-                        {
-                            IdWarehouse = 13,
-                            Address = "San José, Desamparados",
-                            WarehouseName = "Bodega Logística Desamparados"
-                        },
-                        new
-                        {
-                            IdWarehouse = 14,
-                            Address = "Alajuela, Alajuela",
-                            WarehouseName = "Bodega Regional Alajuela"
-                        },
-                        new
-                        {
-                            IdWarehouse = 15,
-                            Address = "Alajuela, San Ramón",
-                            WarehouseName = "Bodega Occidente San Ramón"
-                        },
-                        new
-                        {
-                            IdWarehouse = 16,
-                            Address = "Cartago, Cartago",
-                            WarehouseName = "Bodega Industrial Cartago"
-                        },
-                        new
-                        {
-                            IdWarehouse = 17,
-                            Address = "Cartago, Paraíso",
-                            WarehouseName = "Bodega Valle de Paraíso"
-                        },
-                        new
-                        {
-                            IdWarehouse = 18,
-                            Address = "Heredia, Heredia",
-                            WarehouseName = "Bodega Heredia Norte"
-                        },
-                        new
-                        {
-                            IdWarehouse = 19,
-                            Address = "Guanacaste, Liberia",
-                            WarehouseName = "Bodega Guanacaste Liberia"
-                        },
-                        new
-                        {
-                            IdWarehouse = 20,
-                            Address = "Puntarenas, Puntarenas",
-                            WarehouseName = "Bodega Pacífico Puntarenas"
-                        },
-                        new
-                        {
-                            IdWarehouse = 21,
-                            Address = "San José, Tibás",
-                            WarehouseName = "Bodega Central Tibás"
-                        },
-                        new
-                        {
-                            IdWarehouse = 22,
-                            Address = "San José, Moravia",
-                            WarehouseName = "Bodega Logística Moravia"
-                        },
-                        new
-                        {
-                            IdWarehouse = 23,
-                            Address = "San José, Goicoechea",
-                            WarehouseName = "Bodega Metropolitana Goicoechea"
-                        },
-                        new
-                        {
-                            IdWarehouse = 24,
-                            Address = "San José, Curridabat",
-                            WarehouseName = "Bodega Este Curridabat"
-                        },
-                        new
-                        {
-                            IdWarehouse = 25,
-                            Address = "San José, Aserrí",
-                            WarehouseName = "Bodega Sur Aserrí"
-                        },
-                        new
-                        {
-                            IdWarehouse = 26,
-                            Address = "San José, Puriscal",
-                            WarehouseName = "Bodega Valle Puriscal"
-                        },
-                        new
-                        {
-                            IdWarehouse = 27,
-                            Address = "San José, Turrubares",
-                            WarehouseName = "Bodega Industrial Turrubares"
-                        },
-                        new
-                        {
-                            IdWarehouse = 28,
-                            Address = "San José, Dota",
-                            WarehouseName = "Bodega Regional Dota"
-                        },
-                        new
-                        {
-                            IdWarehouse = 29,
-                            Address = "San José, Tarrazú",
-                            WarehouseName = "Bodega Montaña Tarrazú"
-                        },
-                        new
-                        {
-                            IdWarehouse = 30,
-                            Address = "San José, León Cortés",
-                            WarehouseName = "Bodega Los Santos León Cortés"
-                        },
-                        new
-                        {
-                            IdWarehouse = 31,
-                            Address = "Alajuela, Grecia",
-                            WarehouseName = "Bodega Norte Grecia"
-                        },
-                        new
-                        {
-                            IdWarehouse = 32,
-                            Address = "Alajuela, Naranjo",
-                            WarehouseName = "Bodega Occidente Naranjo"
-                        },
-                        new
-                        {
-                            IdWarehouse = 33,
-                            Address = "Alajuela, Palmares",
-                            WarehouseName = "Bodega Cafetal Palmares"
-                        },
-                        new
-                        {
-                            IdWarehouse = 34,
-                            Address = "Alajuela, Poás",
-                            WarehouseName = "Bodega Industrial Poás"
-                        },
-                        new
-                        {
-                            IdWarehouse = 35,
-                            Address = "Alajuela, Atenas",
-                            WarehouseName = "Bodega Volcán Atenas"
-                        },
-                        new
-                        {
-                            IdWarehouse = 36,
-                            Address = "Alajuela, Orotina",
-                            WarehouseName = "Bodega Regional Orotina"
-                        },
-                        new
-                        {
-                            IdWarehouse = 37,
-                            Address = "Alajuela, San Carlos",
-                            WarehouseName = "Bodega Frontera San Carlos"
-                        },
-                        new
-                        {
-                            IdWarehouse = 38,
-                            Address = "Alajuela, Guatuso",
-                            WarehouseName = "Bodega Pital Guatuso"
-                        },
-                        new
-                        {
-                            IdWarehouse = 39,
-                            Address = "Alajuela, Upala",
-                            WarehouseName = "Bodega Norte Upala"
-                        },
-                        new
-                        {
-                            IdWarehouse = 40,
-                            Address = "Alajuela, Los Chiles",
-                            WarehouseName = "Bodega Llanuras Los Chiles"
-                        },
-                        new
-                        {
-                            IdWarehouse = 41,
-                            Address = "Cartago, Cartago",
-                            WarehouseName = "Bodega Cartago Centro"
-                        },
-                        new
-                        {
-                            IdWarehouse = 42,
-                            Address = "Cartago, Oreamuno",
-                            WarehouseName = "Bodega Valle Oreamuno"
-                        },
-                        new
-                        {
-                            IdWarehouse = 43,
-                            Address = "Cartago, El Guarco",
-                            WarehouseName = "Bodega Colonial El Guarco"
-                        },
-                        new
-                        {
-                            IdWarehouse = 44,
-                            Address = "Cartago, Alvarado",
-                            WarehouseName = "Bodega Norte Alvarado"
-                        },
-                        new
-                        {
-                            IdWarehouse = 45,
-                            Address = "Cartago, Jiménez",
-                            WarehouseName = "Bodega Este Jiménez"
-                        },
-                        new
-                        {
-                            IdWarehouse = 46,
-                            Address = "Cartago, Turrialba",
-                            WarehouseName = "Bodega Agrícola Turrialba"
-                        },
-                        new
-                        {
-                            IdWarehouse = 47,
-                            Address = "Cartago, Paraíso",
-                            WarehouseName = "Bodega Valle Central Paraíso"
-                        },
-                        new
-                        {
-                            IdWarehouse = 48,
-                            Address = "Cartago, Alvarado",
-                            WarehouseName = "Bodega Montaña Cervantes"
-                        },
-                        new
-                        {
-                            IdWarehouse = 49,
-                            Address = "Cartago, Jiménez",
-                            WarehouseName = "Bodega Industrial Tucurrique"
-                        },
-                        new
-                        {
-                            IdWarehouse = 50,
-                            Address = "Cartago, Jiménez",
-                            WarehouseName = "Bodega Logística Juan Viñas"
-                        },
-                        new
-                        {
-                            IdWarehouse = 51,
-                            Address = "Heredia, Heredia",
-                            WarehouseName = "Bodega Heredia Central"
-                        },
-                        new
-                        {
-                            IdWarehouse = 52,
-                            Address = "Heredia, Barva",
-                            WarehouseName = "Bodega Metropolitana Barva"
-                        },
-                        new
-                        {
-                            IdWarehouse = 53,
-                            Address = "Heredia, Santo Domingo",
-                            WarehouseName = "Bodega Regional Santo Domingo"
-                        },
-                        new
-                        {
-                            IdWarehouse = 54,
-                            Address = "Heredia, Santa Bárbara",
-                            WarehouseName = "Bodega Industrial Santa Bárbara"
-                        },
-                        new
-                        {
-                            IdWarehouse = 55,
-                            Address = "Heredia, San Rafael",
-                            WarehouseName = "Bodega Norte San Rafael"
-                        },
-                        new
-                        {
-                            IdWarehouse = 56,
-                            Address = "Heredia, San Isidro",
-                            WarehouseName = "Bodega Bosque San Isidro"
-                        },
-                        new
-                        {
-                            IdWarehouse = 57,
-                            Address = "Heredia, Flores",
-                            WarehouseName = "Bodega Flores Centro"
-                        },
-                        new
-                        {
-                            IdWarehouse = 58,
-                            Address = "Heredia, Belén",
-                            WarehouseName = "Bodega Café Belén"
-                        },
-                        new
-                        {
-                            IdWarehouse = 59,
-                            Address = "Heredia, Sarapiquí",
-                            WarehouseName = "Bodega Aurora Sarapiquí"
-                        },
-                        new
-                        {
-                            IdWarehouse = 60,
-                            Address = "Heredia, Sarapiquí",
-                            WarehouseName = "Bodega Logística Horquetas"
-                        },
-                        new
-                        {
-                            IdWarehouse = 61,
-                            Address = "Guanacaste, Liberia",
-                            WarehouseName = "Bodega Guanacaste Liberia Norte"
-                        },
-                        new
-                        {
-                            IdWarehouse = 62,
-                            Address = "Guanacaste, Nicoya",
-                            WarehouseName = "Bodega Pampa Nicoya"
-                        },
-                        new
-                        {
-                            IdWarehouse = 63,
-                            Address = "Guanacaste, Santa Cruz",
-                            WarehouseName = "Bodega Chorotega Santa Cruz"
-                        },
-                        new
-                        {
-                            IdWarehouse = 64,
-                            Address = "Guanacaste, Carrillo",
-                            WarehouseName = "Bodega Costera Carrillo"
-                        },
-                        new
-                        {
-                            IdWarehouse = 65,
-                            Address = "Guanacaste, La Cruz",
-                            WarehouseName = "Bodega Frontera La Cruz"
-                        },
-                        new
-                        {
-                            IdWarehouse = 66,
-                            Address = "Guanacaste, Bagaces",
-                            WarehouseName = "Bodega Industrial Bagaces"
-                        },
-                        new
-                        {
-                            IdWarehouse = 67,
-                            Address = "Guanacaste, Cañas",
-                            WarehouseName = "Bodega Río Cañas"
-                        },
-                        new
-                        {
-                            IdWarehouse = 68,
-                            Address = "Guanacaste, Abangares",
-                            WarehouseName = "Bodega Logística Abangares"
-                        },
-                        new
-                        {
-                            IdWarehouse = 69,
-                            Address = "Guanacaste, Tilarán",
-                            WarehouseName = "Bodega Norte Tilarán"
-                        },
-                        new
-                        {
-                            IdWarehouse = 70,
-                            Address = "Guanacaste, Upala",
-                            WarehouseName = "Bodega Volcán Upala"
-                        },
-                        new
-                        {
-                            IdWarehouse = 71,
-                            Address = "Puntarenas, Puntarenas",
-                            WarehouseName = "Bodega Pacífico Puntarenas Centro"
-                        },
-                        new
-                        {
-                            IdWarehouse = 72,
-                            Address = "Puntarenas, Esparza",
-                            WarehouseName = "Bodega Puerto Esparza"
-                        },
-                        new
-                        {
-                            IdWarehouse = 73,
-                            Address = "Puntarenas, Montes de Oro",
-                            WarehouseName = "Bodega Costanera Montes de Oro"
-                        },
-                        new
-                        {
-                            IdWarehouse = 74,
-                            Address = "Puntarenas, Osa",
-                            WarehouseName = "Bodega Sur Osa"
-                        },
-                        new
-                        {
-                            IdWarehouse = 75,
-                            Address = "Puntarenas, Golfito",
-                            WarehouseName = "Bodega Península Golfito"
-                        },
-                        new
-                        {
-                            IdWarehouse = 76,
-                            Address = "Puntarenas, Coto Brus",
-                            WarehouseName = "Bodega Regional Coto Brus"
-                        },
-                        new
-                        {
-                            IdWarehouse = 77,
-                            Address = "Puntarenas, Quepos",
-                            WarehouseName = "Bodega Pacífico Central Quepos"
-                        },
-                        new
-                        {
-                            IdWarehouse = 78,
-                            Address = "Puntarenas, Parrita",
-                            WarehouseName = "Bodega Isla Parrita"
-                        },
-                        new
-                        {
-                            IdWarehouse = 79,
-                            Address = "Puntarenas, Corredores",
-                            WarehouseName = "Bodega Peninsular Corredores"
-                        },
-                        new
-                        {
-                            IdWarehouse = 80,
-                            Address = "Puntarenas, Garabito",
-                            WarehouseName = "Bodega Costera Garabito"
-                        },
-                        new
-                        {
-                            IdWarehouse = 81,
-                            Address = "Limón, Limón",
-                            WarehouseName = "Bodega Caribe Limón"
-                        },
-                        new
-                        {
-                            IdWarehouse = 82,
-                            Address = "Limón, Pococí",
-                            WarehouseName = "Bodega Atlántica Pococí"
-                        },
-                        new
-                        {
-                            IdWarehouse = 83,
-                            Address = "Limón, Siquirres",
-                            WarehouseName = "Bodega Bananera Siquirres"
-                        },
-                        new
-                        {
-                            IdWarehouse = 84,
-                            Address = "Limón, Matina",
-                            WarehouseName = "Bodega Costera Matina"
-                        },
-                        new
-                        {
-                            IdWarehouse = 85,
-                            Address = "Limón, Talamanca",
-                            WarehouseName = "Bodega Caribe Sur Talamanca"
-                        },
-                        new
-                        {
-                            IdWarehouse = 86,
-                            Address = "Limón, Guácimo",
-                            WarehouseName = "Bodega Portuaria Guácimo"
-                        },
-                        new
-                        {
-                            IdWarehouse = 87,
-                            Address = "Limón, Pococí",
-                            WarehouseName = "Bodega Logística Cariari"
-                        },
-                        new
-                        {
-                            IdWarehouse = 88,
-                            Address = "Limón, Talamanca",
-                            WarehouseName = "Bodega Regional Bratsi"
-                        },
-                        new
-                        {
-                            IdWarehouse = 89,
-                            Address = "Limón, Matina",
-                            WarehouseName = "Bodega Industrial Batán"
-                        },
-                        new
-                        {
-                            IdWarehouse = 90,
-                            Address = "Limón, Limón",
-                            WarehouseName = "Bodega Atlántico Centro"
-                        },
-                        new
-                        {
-                            IdWarehouse = 91,
-                            Address = "San José, Montes de Oca",
-                            WarehouseName = "Bodega Valle Central Montes de Oca"
-                        },
-                        new
-                        {
-                            IdWarehouse = 92,
-                            Address = "San José, Vásquez de Coronado",
-                            WarehouseName = "Bodega Empresarial Vásquez de Coronado"
-                        },
-                        new
-                        {
-                            IdWarehouse = 93,
-                            Address = "San José, Acosta",
-                            WarehouseName = "Bodega Comercial Acosta"
-                        },
-                        new
-                        {
-                            IdWarehouse = 94,
-                            Address = "San José, Mora",
-                            WarehouseName = "Bodega Desarrollo Mora"
-                        },
-                        new
-                        {
-                            IdWarehouse = 95,
-                            Address = "San José, Santa Ana",
-                            WarehouseName = "Bodega Logística Santa Ana"
-                        },
-                        new
-                        {
-                            IdWarehouse = 96,
-                            Address = "San José, Alajuelita",
-                            WarehouseName = "Bodega Industrial Alajuelita"
-                        },
-                        new
-                        {
-                            IdWarehouse = 97,
-                            Address = "San José, Pérez Zeledón",
-                            WarehouseName = "Bodega Centro Pérez Zeledón"
-                        },
-                        new
-                        {
-                            IdWarehouse = 98,
-                            Address = "Puntarenas, Buenos Aires",
-                            WarehouseName = "Bodega Regional Buenos Aires"
-                        },
-                        new
-                        {
-                            IdWarehouse = 99,
-                            Address = "Alajuela, San Mateo",
-                            WarehouseName = "Bodega Estratégica San Mateo"
-                        },
-                        new
-                        {
-                            IdWarehouse = 100,
-                            Address = "Alajuela, Río Cuarto",
-                            WarehouseName = "Bodega Distribución Río Cuarto"
                         });
                 });
 
@@ -1253,8 +698,8 @@ namespace ERP.Infraestructure.Migrations
                     b.HasOne("ERP.Domain.Entities.Province", "Province")
                         .WithMany("Customers")
                         .HasForeignKey("IdProvince")
-                        .IsRequired()
-                        .HasConstraintName("FK_Cliente_Provincia");
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
 
                     b.Navigation("Province");
                 });
@@ -1263,32 +708,31 @@ namespace ERP.Infraestructure.Migrations
                 {
                     b.HasOne("ERP.Domain.Entities.CreditCard", "CreditCard")
                         .WithMany("Invoices")
-                        .HasForeignKey("IdCreditCard")
-                        .HasConstraintName("FK_FacturaEncabezado_Tarjeta");
+                        .HasForeignKey("IdCreditCard");
 
                     b.HasOne("ERP.Domain.Entities.Customer", "Customer")
                         .WithMany("Invoices")
                         .HasForeignKey("IdCustomer")
-                        .IsRequired()
-                        .HasConstraintName("FK_FacturaEncabezado_Cliente");
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
 
                     b.HasOne("ERP.Domain.Entities.InvoiceStatus", "InvoiceStatus")
                         .WithMany("Invoices")
                         .HasForeignKey("IdInvoiceStatus")
-                        .IsRequired()
-                        .HasConstraintName("FK_FacturaEncabezado_EstadoFactura");
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
 
                     b.HasOne("ERP.Domain.Entities.PaymentType", "PaymentType")
                         .WithMany("Invoices")
                         .HasForeignKey("IdPaymentType")
-                        .IsRequired()
-                        .HasConstraintName("FK_FacturaEncabezado_TipoPago");
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
 
                     b.HasOne("ERP.Domain.Entities.User", "User")
                         .WithMany("Invoices")
                         .HasForeignKey("IdUser")
-                        .IsRequired()
-                        .HasConstraintName("FK_FacturaEncabezado_Usuario");
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
 
                     b.Navigation("CreditCard");
 
@@ -1306,20 +750,20 @@ namespace ERP.Infraestructure.Migrations
                     b.HasOne("ERP.Domain.Entities.Invoice", "Invoice")
                         .WithMany("InvoiceItems")
                         .HasForeignKey("IdInvoice")
-                        .IsRequired()
-                        .HasConstraintName("FK_InvoiceItems_Invoice");
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
 
                     b.HasOne("ERP.Domain.Entities.Product", "Product")
                         .WithMany("InvoiceItems")
                         .HasForeignKey("IdProduct")
-                        .IsRequired()
-                        .HasConstraintName("FK_FacturaDetalle_Ropa");
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
 
                     b.HasOne("ERP.Domain.Entities.Tax", "Tax")
                         .WithMany("InvoiceItems")
                         .HasForeignKey("IdTax")
-                        .IsRequired()
-                        .HasConstraintName("FK_FacturaDetalle_Impuesto");
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
 
                     b.Navigation("Invoice");
 
@@ -1333,14 +777,14 @@ namespace ERP.Infraestructure.Migrations
                     b.HasOne("ERP.Domain.Entities.Category", "Category")
                         .WithMany("Products")
                         .HasForeignKey("IdCategory")
-                        .IsRequired()
-                        .HasConstraintName("FK_Ropa_CategoriaRopa");
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
 
                     b.HasOne("ERP.Domain.Entities.Warehouse", "Warehouse")
                         .WithMany("Products")
                         .HasForeignKey("IdWarehouse")
-                        .IsRequired()
-                        .HasConstraintName("FK_Ropa_Bodega");
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
 
                     b.Navigation("Category");
 
@@ -1352,14 +796,14 @@ namespace ERP.Infraestructure.Migrations
                     b.HasOne("ERP.Domain.Entities.Product", "Product")
                         .WithMany("ProductSuppliers")
                         .HasForeignKey("IdProduct")
-                        .IsRequired()
-                        .HasConstraintName("FK_RopaProveedor_Ropa");
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
 
                     b.HasOne("ERP.Domain.Entities.Supplier", "Supplier")
                         .WithMany("ProductSuppliers")
                         .HasForeignKey("IdSupplier")
-                        .IsRequired()
-                        .HasConstraintName("FK_RopaProveedor_Proveedor");
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
 
                     b.Navigation("Product");
 
@@ -1371,8 +815,8 @@ namespace ERP.Infraestructure.Migrations
                     b.HasOne("ERP.Domain.Entities.Role", "Role")
                         .WithMany("Users")
                         .HasForeignKey("IdRole")
-                        .IsRequired()
-                        .HasConstraintName("FK_Usuario_Rol");
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
 
                     b.Navigation("Role");
                 });

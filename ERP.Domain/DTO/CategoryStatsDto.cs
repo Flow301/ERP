@@ -1,8 +1,9 @@
 ﻿namespace ERP.Domain.DTO;
+
 /// <summary>
-/// DTO de ESTADÍSTICAS: resultado de un GroupBy. Todos sus valores los calcula SQLServer.
+/// DTO de ESTADÍSTICAS: resultado de un GroupBy. Todos sus valores los calcula SQL Server.
 /// </summary>
-public record class CategoryStatsDto
+public class CategoryStatsDto
 {
     public int IdCategory { get; set; }
     public string? CategoryName { get; set; }

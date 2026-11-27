@@ -1,4 +1,4 @@
-﻿using ERP.Application.Interfaces;
+using ERP.Application.Interfaces;
 using ERP.Domain.DTO;
 using ERP.Domain.DTO.PatternResult;
 using ERP.Infraestructure.Interfaces;
@@ -17,14 +17,31 @@ public class CategoryService : ICategoryService
         _mapper = mapper;
     }
 
+    // =====================================================================
+    // READ
+    // =====================================================================
+
     public async Task<Result<IEnumerable<CategoryListDto>>> GetAllAsync()
     {
-        var categories = await _repository.GetAllAsync();
+        var Category = await _repository.GetAllAsync();
 
-        // Category → CategoryListDto: mismos nombres, Mapster los copia solo
-        var data = _mapper.Map<IEnumerable<CategoryListDto>>(categories);
+        var data = _mapper.Map<IEnumerable<CategoryListDto>>(Category);
 
         var result = Result<IEnumerable<CategoryListDto>>.Success(data);
+
+        return result;
+    }
+
+    public async Task<Result<CategoryDto>> GetByIdAsync(int id)
+    {
+        var category = await _repository.GetByIdAsync(id);
+
+        if (category is null)
+            return Result<CategoryDto>.Failure(404, "Not Found", $"Category {id} doesn't exist!");
+
+        var data = _mapper.Map<CategoryDto>(category);
+
+        var result = Result<CategoryDto>.Success(data);
 
         return result;
     }

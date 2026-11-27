@@ -2,7 +2,7 @@
 
 namespace ERP.Domain.DTO;
 
-public record class SupplierUpdateDto
+public class SupplierUpdateDto
 {
     [Required(ErrorMessage = "El nombre del proveedor es obligatorio.")]
     [StringLength(100, MinimumLength = 3, ErrorMessage = "El nombre debe tener entre 3 y 100 caracteres.")]
@@ -23,6 +23,5 @@ public record class SupplierUpdateDto
     [StringLength(200, ErrorMessage = "La dirección no puede superar 200 caracteres.")]
     [RegularExpression(@"^[^<>]*$", ErrorMessage = "No se permiten los caracteres < y >.")]
     public string? Address { get; set; }
-
     public bool Status { get; set; }
 }

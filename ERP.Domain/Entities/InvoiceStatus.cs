@@ -1,11 +1,13 @@
-﻿namespace ERP.Domain.Entities;
+﻿using System;
+using System.Collections.Generic;
+using System.Text;
+
+namespace ERP.Domain.Entities;
 
 public class InvoiceStatus
 {
     public int IdInvoiceStatus { get; set; }
-
     public string InvoiceStatusDescription { get; set; } = null!;
-
-    // Navigation properties
-    public virtual ICollection<Invoice> Invoices { get; set; } = new List<Invoice>();
+    public   ICollection<Invoice> Invoices { get; set; } = new List<Invoice>();
 }
+

@@ -1,4 +1,8 @@
-﻿namespace ERP.Domain.Entities;
+﻿using System;
+using System.Collections.Generic;
+using System.Text;
+
+namespace ERP.Domain.Entities;
 
 public class Product
 {
@@ -11,9 +15,10 @@ public class Product
     public int StockQuantity { get; set; }
     public string? Image { get; set; }
     public DateTime InsertDate { get; set; }
-    public bool Status { get; set; }
-    public virtual Warehouse Warehouse { get; set; } = null!;
-    public virtual Category Category { get; set; } = null!;
-    public virtual ICollection<InvoiceItem> InvoiceItems { get; set; } = new List<InvoiceItem>();
-    public virtual ICollection<ProductSupplier> ProductSuppliers { get; set; } = new List<ProductSupplier>();
+    public bool Status { get; set; } = true;
+
+    public Warehouse Warehouse { get; set; } = null!;
+    public Category Category { get; set; } = null!;
+    public ICollection<InvoiceItem> InvoiceItems { get; set; } = new List<InvoiceItem>();
+    public ICollection<ProductSupplier> ProductSuppliers { get; set; } = new List<ProductSupplier>();
 }
